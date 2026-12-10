@@ -1,0 +1,35 @@
+﻿# Python / FastAPI
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.env
+*.db
+*.sqlite*
+
+# Flutter / Dart
+.dart_tool/
+.pub-cache/
+.pub/
+**/build/
+**/coverage/
+**/.gradle/
+**/android/local.properties
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/.last_build_id
+*.apk
+*.aab
+
+# IDEs / OS
+.idea/
+.vscode/
+.DS_Store
+*.swp
+*.log

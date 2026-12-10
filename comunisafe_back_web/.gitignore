@@ -1,0 +1,9 @@
+# FastApi / Python outputs
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.pytest_cache/
+.env
+*.db

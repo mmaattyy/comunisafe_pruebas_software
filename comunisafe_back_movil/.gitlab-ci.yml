@@ -1,0 +1,52 @@
+stages:
+  - test
+  - build
+  - deploy
+
+# ==========================================
+# STAGE 1: TEST (Pruebas Unitarias)
+# ==========================================
+test-backend:
+  image: python:3.10-slim
+  stage: test
+  script:
+    - echo "Ejecutando pruebas unitarias con Pytest..."
+    - pip install -r requirements.txt
+    - python -m pytest
+  only:
+    - develop
+
+# ==========================================
+# STAGE 2: BUILD (Verificar Compilación)
+# ==========================================
+build-backend:
+  image: python:3.10-slim
+  stage: build
+  script:
+    - echo "Verificando compilación de sintaxis Python..."
+    - python -m compileall .
+  only:
+    - develop
+
+# ==========================================
+# STAGE 3: DEPLOY TO SERVER (VPS Desarrollo)
+# ==========================================
+deploy-dev:
+  stage: deploy
+  image: debian:stable-slim
+  before_script:
+    - apt-get update && apt-get install -y openssh-client tar
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$VPS_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+    - chmod 600 ~/.ssh/deploy_key
+    - eval $(ssh-agent -s)
+    - ssh-add ~/.ssh/deploy_key
+    - ssh-keyscan -H $VPS_SERVER_IP >> ~/.ssh/known_hosts
+  script:
+    - ssh $VPS_SERVER_USER@$VPS_SERVER_IP "mkdir -p ~/comunisafe/comunisafe_back_movil"
+    - tar --exclude='.git' -czf /tmp/app.tar.gz .
+    - scp /tmp/app.tar.gz $VPS_SERVER_USER@$VPS_SERVER_IP:~/comunisafe/comunisafe_back_movil/
+    - ssh $VPS_SERVER_USER@$VPS_SERVER_IP "cd ~/comunisafe/comunisafe_back_movil && tar -xzf app.tar.gz && rm app.tar.gz && docker compose up -d --build"
+  only:
+    - develop

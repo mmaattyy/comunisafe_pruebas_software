@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  comunisafe-back-movil:
+    build: .
+    container_name: comunisafe-back-movil
+    restart: always
+    environment:
+      - DATABASE_URL=postgresql://${DB_USER:-comunisafe_user}:${DB_PASSWORD:-comunisafe_password}@comunisafe-db:5432/${DB_NAME:-comunisafe_db}
+      - SECRET_KEY=${SECRET_KEY:-comunisafe_super_secret_key_change_me_in_production}
+      - MUNICIPALITY_API_URL=${MUNICIPALITY_API_URL:-https://api.municipalidad.gob.cl/v1/incidencias}
+      - SMTP_SERVER=${SMTP_SERVER:-smtp.gmail.com}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      - SMTP_SENDER=${SMTP_SENDER:-no-reply@comunisafe.cl}
+      - SMTP_USE_SSL=${SMTP_USE_SSL:-False}
+    networks:
+      - comunisafe_network
+
+networks:
+  comunisafe_network:
+    external: true
