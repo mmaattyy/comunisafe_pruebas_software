@@ -94,6 +94,28 @@ class ReportResponse(ReportBase):
 
     model_config = ConfigDict(from_attributes=True)
 
+    @classmethod
+    def from_report(cls, report, current_user_id: int) -> "ReportResponse":
+        """Construye un ReportResponse calculando contadores de likes, comentarios y estado del usuario."""
+        return cls(
+            id=report.id,
+            title=report.title,
+            description=report.description,
+            latitude=report.latitude,
+            longitude=report.longitude,
+            address=report.address,
+            category=report.category,
+            severity=report.severity,
+            status=report.status,
+            municipality_ticket=report.municipality_ticket,
+            image_urls=report.image_urls,
+            created_at=report.created_at,
+            author=report.author,
+            likes_count=len(report.likes),
+            comments_count=len(report.comments),
+            user_liked=any(like.user_id == current_user_id for like in report.likes),
+        )
+
 class ReportStatusUpdate(BaseModel):
     status: str  # "abierto", "derivado_muni", "resuelto", "rechazado"
 

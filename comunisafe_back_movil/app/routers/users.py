@@ -20,11 +20,22 @@ def update_profile(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    if profile_data.full_name is not None:
-        current_user.full_name = profile_data.full_name
-    
+    updatable_fields = (
+        "full_name",
+        "bio",
+        "location",
+        "latitude",
+        "longitude",
+        "notifications_enabled",
+        "notification_radius_km",
+    )
+    for field in updatable_fields:
+        value = getattr(profile_data, field)
+        if value is not None:
+            setattr(current_user, field, value)
+
     if profile_data.email is not None and profile_data.email != current_user.email:
-        # Check if the new email is already taken
+        # Verificar si el nuevo correo ya está registrado por otro usuario
         existing_user = db.query(User).filter(User.email == profile_data.email).first()
         if existing_user:
             raise HTTPException(
@@ -32,24 +43,6 @@ def update_profile(
                 detail="El correo electrónico ya está registrado por otro usuario"
             )
         current_user.email = profile_data.email
-        
-    if profile_data.bio is not None:
-        current_user.bio = profile_data.bio
-
-    if profile_data.location is not None:
-        current_user.location = profile_data.location
-
-    if profile_data.latitude is not None:
-        current_user.latitude = profile_data.latitude
-
-    if profile_data.longitude is not None:
-        current_user.longitude = profile_data.longitude
-
-    if profile_data.notifications_enabled is not None:
-        current_user.notifications_enabled = profile_data.notifications_enabled
-
-    if profile_data.notification_radius_km is not None:
-        current_user.notification_radius_km = profile_data.notification_radius_km
 
     db.commit()
     db.refresh(current_user)
@@ -69,35 +62,7 @@ def get_my_reports(
         selectinload(Report.comments)
     ).filter(Report.author_id == current_user.id).order_by(Report.created_at.desc()).all()
     
-    # Map reports to ReportResponse schema, setting likes/comments count
-    results = []
-    for report in reports:
-        likes_count = len(report.likes)
-        comments_count = len(report.comments)
-        user_liked = any(like.user_id == current_user.id for like in report.likes)
-        
-        # Build schema object
-        res = ReportResponse(
-            id=report.id,
-            title=report.title,
-            description=report.description,
-            latitude=report.latitude,
-            longitude=report.longitude,
-            address=report.address,
-            category=report.category,
-            severity=report.severity,
-            status=report.status,
-            municipality_ticket=report.municipality_ticket,
-            image_urls=report.image_urls,
-            created_at=report.created_at,
-            author=report.author,
-            likes_count=likes_count,
-            comments_count=comments_count,
-            user_liked=user_liked
-        )
-        results.append(res)
-        
-    return results
+    return [ReportResponse.from_report(report, current_user.id) for report in reports]
 
 @router.get("/{user_id}", response_model=UserResponse)
 def get_user_profile(user_id: int, db: Session = Depends(get_db)):
@@ -135,32 +100,7 @@ def get_user_reports(
         selectinload(Report.comments)
     ).filter(Report.author_id == user_id).order_by(Report.created_at.desc()).all()
     
-    results = []
-    for report in reports:
-        likes_count = len(report.likes)
-        comments_count = len(report.comments)
-        user_liked = any(like.user_id == current_user.id for like in report.likes)
-        
-        res = ReportResponse(
-            id=report.id,
-            title=report.title,
-            description=report.description,
-            latitude=report.latitude,
-            longitude=report.longitude,
-            address=report.address,
-            category=report.category,
-            severity=report.severity,
-            status=report.status,
-            municipality_ticket=report.municipality_ticket,
-            image_urls=report.image_urls,
-            created_at=report.created_at,
-            author=report.author,
-            likes_count=likes_count,
-            comments_count=comments_count,
-            user_liked=user_liked
-        )
-        results.append(res)
-        
+    results = [ReportResponse.from_report(report, current_user.id) for report in reports]
     cache_service.set(cache_key, results)
     return results
 

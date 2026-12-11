@@ -47,7 +47,7 @@ def mark_all_as_read(
 ):
     db.query(Notification).filter(
         Notification.user_id == current_user.id,
-        Notification.is_read == False
+        Notification.is_read.is_(False)
     ).update({Notification.is_read: True}, synchronize_session=False)
     db.commit()
     return {"message": "Todas las notificaciones han sido marcadas como leídas"}

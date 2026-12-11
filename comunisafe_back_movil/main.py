@@ -1,4 +1,5 @@
 import os
+import secrets
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -14,10 +15,12 @@ def seed_mock_data():
     db = SessionLocal()
     try:
         if db.query(User).count() == 0:
+            citizen_password = os.getenv("SEED_CITIZEN_PASSWORD") or secrets.token_urlsafe(16)
+            admin_password = os.getenv("SEED_ADMIN_PASSWORD") or secrets.token_urlsafe(16)
             # Add mock users
             citizen = User(
                 email="citizen@comunisafe.cl",
-                password_hash=get_password_hash("password123"),
+                password_hash=get_password_hash(citizen_password),
                 full_name="María García",
                 role="citizen",
                 bio="Vecina activa comprometida con mejorar nuestra comunidad en Temuco.",
@@ -30,7 +33,7 @@ def seed_mock_data():
             )
             carlos = User(
                 email="carlos@comunisafe.cl",
-                password_hash=get_password_hash("password123"),
+                password_hash=get_password_hash(citizen_password),
                 full_name="Carlos Rodríguez",
                 role="citizen",
                 bio="Comprometido con el medio ambiente y el desarrollo comunitario local.",
@@ -43,7 +46,7 @@ def seed_mock_data():
             )
             admin = User(
                 email="admin@comunisafe.cl",
-                password_hash=get_password_hash("adminpassword"),
+                password_hash=get_password_hash(admin_password),
                 full_name="Administrador Municipal",
                 role="admin",
                 bio="Cuenta oficial de soporte y administración para ComuniSafe.",

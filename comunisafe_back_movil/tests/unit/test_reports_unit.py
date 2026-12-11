@@ -116,6 +116,30 @@ class TestUploadImageUnit:
         assert resp.status_code == 500
         assert "Error al guardar la imagen" in resp.json()["detail"]
 
+    def test_upload_sanitiza_path_traversal_y_rechaza_ruta_fuera_de_directorio(
+        self, client, tmp_path, monkeypatch
+    ):
+        monkeypatch.setattr("app.routers.reports.UPLOAD_DIR", str(tmp_path))
+
+        # Un nombre con ../ debe guardarse sanitizado dentro de tmp_path
+        resp_ok = client.post(
+            "/api/reports/upload-image",
+            files={"file": ("../../intento.jpg", io.BytesIO(b"jpgdata"), "image/jpeg")},
+        )
+        assert resp_ok.status_code == 201
+        assert len(list(tmp_path.iterdir())) == 1
+
+        # Si la ruta resuelta saliera del directorio base, debe rechazarse con 400
+        from pathlib import Path as RealPath
+
+        monkeypatch.setattr(RealPath, "is_relative_to", lambda *args, **kwargs: False)
+        resp_blocked = client.post(
+            "/api/reports/upload-image",
+            files={"file": ("foto.jpg", io.BytesIO(b"jpgdata"), "image/jpeg")},
+        )
+        assert resp_blocked.status_code == 400
+        assert "Ruta de archivo inválida" in resp_blocked.json()["detail"]
+
 
 class TestReportsEndpointsUnit:
     """Pruebas unitarias de consulta con caché, interacciones, roles admin y errores."""

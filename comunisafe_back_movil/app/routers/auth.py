@@ -1,11 +1,11 @@
-import random
+import secrets
 from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import User
 from app.schemas import UserCreate, UserResponse, Token, EmailVerificationRequest, ForgotPasswordRequest, ResetPasswordRequest
-from app.auth import get_password_hash, verify_password, create_access_token, get_current_user
+from app.auth import get_password_hash, verify_password, create_access_token
 from app.services.email import send_verification_email, send_password_reset_email
 
 router = APIRouter(prefix="/api/auth", tags=["Autenticación"])
@@ -28,7 +28,7 @@ def register(
     if user_data.email.startswith("admin"):
         role = "admin"
         
-    code = str(random.randint(100000, 999999))
+    code = str(secrets.randbelow(900000) + 100000)
     
     new_user = User(
         email=user_data.email,
@@ -99,7 +99,7 @@ def forgot_password(
         # For security and simple UX, say we sent it, but don't print anything to terminal
         return {"message": "Si el correo está registrado, se ha enviado un código de recuperación."}
     
-    code = str(random.randint(100000, 999999))
+    code = str(secrets.randbelow(900000) + 100000)
     user.reset_token = code
     db.commit()
     

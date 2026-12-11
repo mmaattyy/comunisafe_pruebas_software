@@ -1,12 +1,15 @@
 import os
+import secrets
+
 try:
     from dotenv import load_dotenv
     load_dotenv()
 except ImportError:
     pass
 
+
 class Settings:
-    SECRET_KEY: str = os.getenv("SECRET_KEY", "comunisafe_super_secret_key_change_me_in_production")
+    SECRET_KEY: str = os.getenv("SECRET_KEY") or secrets.token_urlsafe(32)
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 30  # 30 days
 

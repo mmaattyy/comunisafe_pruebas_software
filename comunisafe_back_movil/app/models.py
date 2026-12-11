@@ -1,5 +1,5 @@
 import datetime
-from sqlalchemy import Column, Integer, String, Float, ForeignKey, DateTime, Boolean, JSON, Table, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Float, ForeignKey, DateTime, Boolean, JSON, UniqueConstraint
 from sqlalchemy.orm import relationship
 from app.database import Base
 
@@ -17,7 +17,7 @@ class User(Base):
     longitude = Column(Float, default=-72.591, nullable=False)
     notifications_enabled = Column(Boolean, default=True, nullable=False)
     notification_radius_km = Column(Float, default=5.0, nullable=False)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc), nullable=False)
     is_verified = Column(Boolean, default=False, nullable=False)
     verification_code = Column(String, nullable=True)
     reset_token = Column(String, nullable=True)
@@ -42,7 +42,7 @@ class Report(Base):
     status = Column(String, default="abierto", nullable=False)  # "abierto", "derivado_muni", "resuelto", "rechazado"
     municipality_ticket = Column(String, nullable=True)  # Simulated ticket ID (e.g., MUNI-TICKET-xxxxx)
     image_urls = Column(JSON, default=list, nullable=False)  # List of strings
-    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc), nullable=False)
     author_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     author = relationship("User", back_populates="reports")
@@ -70,7 +70,7 @@ class Comment(Base):
     report_id = Column(Integer, ForeignKey("reports.id"), nullable=False)
     author_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     content = Column(String, nullable=False)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc), nullable=False)
 
     report = relationship("Report", back_populates="comments")
     author = relationship("User", back_populates="comments")
@@ -85,7 +85,7 @@ class Notification(Base):
     body = Column(String, nullable=False)
     type = Column(String, nullable=False)  # "report_status", "new_comment", "municipal_dispatch"
     is_read = Column(Boolean, default=False, nullable=False)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc), nullable=False)
     related_report_id = Column(Integer, ForeignKey("reports.id"), nullable=True)
 
     user = relationship("User", back_populates="notifications")

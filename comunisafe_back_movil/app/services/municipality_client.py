@@ -1,10 +1,6 @@
 import uuid
 import httpx
-import logging
 from app.config import settings
-
-logger = logging.getLogger("comunisafe")
-logging.basicConfig(level=logging.INFO)
 
 async def dispatch_report_to_municipality(
     report_id: int,
