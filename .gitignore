@@ -35,3 +35,8 @@ coverage.xml
 .DS_Store
 *.swp
 *.log
+
+# Cypress & Node
+node_modules/
+cypress/videos/
+cypress/screenshots/

@@ -1,0 +1,23 @@
+{
+  "name": "comunisafe_pruebas_software",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mmaattyy/comunisafe_pruebas_software.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/mmaattyy/comunisafe_pruebas_software/issues"
+  },
+  "homepage": "https://github.com/mmaattyy/comunisafe_pruebas_software#readme",
+  "devDependencies": {
+    "cypress": "^16.5.1"
+  }
+}
