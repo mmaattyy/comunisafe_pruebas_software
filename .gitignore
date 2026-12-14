@@ -35,3 +35,7 @@ coverage.xml
 .DS_Store
 *.swp
 *.log
+
+# k6 outputs
+k6_tests/results/*.csv
+k6_tests/results/*.json
